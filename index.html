@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cotizador Estrategia Prode</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: #F7F7F7;
+      color: #32373c;
+      min-height: 100vh;
+      padding: 2rem 1rem;
+    }
+
+    .container {
+      max-width: 1000px;
+      margin: 0 auto;
+    }
+
+    .brand {
+      text-align: center;
+      margin-bottom: 2rem;
+    }
+
+    .brand img {
+      height: 36px;
+      margin-bottom: 0.75rem;
+    }
+
+    .brand h1 {
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: #32373c;
+      letter-spacing: -0.02em;
+    }
+
+    .brand h1 span {
+      color: #0693e3;
+    }
+
+    .input-section {
+      background: #fff;
+      border-radius: 16px;
+      padding: 1.5rem;
+      margin-bottom: 1.5rem;
+      max-width: 400px;
+      margin-left: auto;
+      margin-right: auto;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+      border: 1px solid #E1E3E1;
+    }
+
+    label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: #717171;
+      margin-bottom: 0.5rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    input[type="number"] {
+      width: 100%;
+      padding: 0.75rem 1rem;
+      background: #F7F7F7;
+      border: 2px solid #E1E3E1;
+      border-radius: 12px;
+      color: #32373c;
+      font-family: inherit;
+      font-size: 1.2rem;
+      font-weight: 600;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    input[type="number"]:focus {
+      border-color: #0693e3;
+    }
+
+    .out-of-range {
+      text-align: center;
+      color: #d32f2f;
+      background: #fff;
+      border: 1px solid #E1E3E1;
+      border-radius: 16px;
+      padding: 1.5rem;
+      margin-bottom: 1.5rem;
+      display: none;
+      font-weight: 500;
+    }
+
+    .out-of-range.visible { display: block; }
+
+    .table-section {
+      background: #fff;
+      border-radius: 16px;
+      padding: 1.5rem;
+      margin-bottom: 1rem;
+      display: none;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+      border: 1px solid #E1E3E1;
+      overflow-x: auto;
+    }
+
+    .table-section.visible { display: block; }
+
+    .table-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1rem;
+    }
+
+    .table-header h2 {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: #32373c;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    thead th {
+      text-align: right;
+      padding: 0.6rem 0.8rem;
+      font-size: 0.7rem;
+      font-weight: 600;
+      color: #A9A9A9;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      border-bottom: 2px solid #E1E3E1;
+    }
+
+    thead th:first-child { text-align: left; }
+
+    tbody td {
+      text-align: right;
+      padding: 0.75rem 0.8rem;
+      font-size: 0.95rem;
+      font-weight: 500;
+      border-bottom: 1px solid #F0F0F0;
+      color: #32373c;
+    }
+
+    tbody td:first-child {
+      text-align: left;
+      color: #717171;
+    }
+
+    tbody td.highlight {
+      color: #0693e3;
+      font-weight: 700;
+    }
+
+    .min-note {
+      display: block;
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: #e67e22;
+      margin-top: 3px;
+    }
+
+    .per-year {
+      display: block;
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: #4caf50;
+      margin-top: 3px;
+    }
+
+    .copy-btn {
+      padding: 0.5rem 1.1rem;
+      background: #32373c;
+      border: none;
+      border-radius: 10px;
+      color: #fff;
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .copy-btn:hover {
+      background: #0693e3;
+    }
+
+    .copy-btn.copied {
+      background: #4caf50;
+    }
+
+    @media (max-width: 700px) {
+      table { font-size: 0.8rem; }
+      thead th, tbody td { padding: 0.5rem 0.4rem; font-size: 0.8rem; }
+      .table-header h2 { font-size: 0.9rem; }
+      .brand h1 { font-size: 1.2rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="brand">
+      <svg width="140" height="36" viewBox="0 0 140 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="18" cy="18" r="16" fill="#0693e3"/>
+        <text x="10" y="24" font-family="Inter, sans-serif" font-weight="800" font-size="18" fill="#fff">h</text>
+        <text x="40" y="26" font-family="Inter, sans-serif" font-weight="800" font-size="22" fill="#32373c">humand</text>
+      </svg>
+      <h1>Cotizador <span>Estrategia Prode</span></h1>
+    </div>
+
+    <div class="input-section">
+      <label>Cantidad de usuarios</label>
+      <input type="number" id="users" min="1" max="9999" placeholder="Ej: 500">
+    </div>
+
+    <div class="out-of-range" id="outOfRange">
+      El máximo es de 9999 usuarios. Para más, contactanos.
+    </div>
+
+    <!-- Tabla 1: Precio ideal -->
+    <div class="table-section" id="section1">
+      <div class="table-header">
+        <h2>Precio ideal</h2>
+        <button class="copy-btn" onclick="copiar('ideal')">Copiar</button>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>Concepto</th>
+            <th>USD/usuario</th>
+            <th>USD/mes</th>
+            <th>Anual</th>
+            <th>Anual adelantado<br><small>10% dto.</small></th>
+            <th>Bianual adelantado<br><small>20% dto.</small></th>
+            <th>Trianual adelantado<br><small>30% dto.</small></th>
+          </tr>
+        </thead>
+        <tbody id="tbody1"></tbody>
+      </table>
+    </div>
+
+    <!-- Tabla 2: Precio con descuento -->
+    <div class="table-section" id="section2">
+      <div class="table-header">
+        <h2 id="section2Title">Precio con descuento</h2>
+        <button class="copy-btn" onclick="copiar('descuento')">Copiar</button>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>Concepto</th>
+            <th>USD/usuario</th>
+            <th>USD/mes</th>
+            <th>Anual</th>
+            <th>Anual adelantado<br><small>10% dto.</small></th>
+            <th>Bianual adelantado<br><small>20% dto.</small></th>
+            <th>Trianual adelantado<br><small>30% dto.</small></th>
+          </tr>
+        </thead>
+        <tbody id="tbody2"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <script>
+    const PRICING = [
+      { min: 50,   max: 99,   ideal: 6.25, price: 5.00, discount: 20 },
+      { min: 100,  max: 299,  ideal: 5.00, price: 3.50, discount: 30 },
+      { min: 300,  max: 749,  ideal: 3.33, price: 2.50, discount: 25 },
+      { min: 750,  max: 1999, ideal: 2.25, price: 1.80, discount: 20 },
+      { min: 2000, max: 3999, ideal: 1.38, price: 1.10, discount: 20 },
+      { min: 4000, max: 9999, ideal: 0.75, price: 0.60, discount: 20 },
+    ];
+
+    const MIN_MONTHLY = 200;
+
+    function findRange(users) {
+      if (users < 50) return PRICING[0]; // use 50-99 range for < 50
+      return PRICING.find(r => users >= r.min && users <= r.max);
+    }
+
+    function fmt(n) {
+      return '$' + n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function buildRow(label, perUser, users, minMonthly) {
+      const rawMonthly = perUser * users;
+      const monthly = Math.max(rawMonthly, minMonthly);
+      const hasMinimum = rawMonthly < minMonthly;
+      if (hasMinimum) perUser = monthly / users;
+      const annual = monthly * 12;
+      const annual10 = annual * 0.9;
+      const biannual20 = monthly * 24 * 0.8;
+      const biannualPerYear = biannual20 / 2;
+      const triannual30 = monthly * 36 * 0.7;
+      const triannualPerYear = triannual30 / 3;
+      return { label, perUser, monthly, hasMinimum, annual, annual10, biannual20, biannualPerYear, triannual30, triannualPerYear };
+    }
+
+    function rowToHtml(r, highlightValue) {
+      const cls = highlightValue ? ' class="highlight"' : '';
+      const minNote = r.hasMinimum ? '<span class="min-note">min. $200/mes</span>' : '';
+      return `<tr>
+        <td>${r.label}</td>
+        <td${cls}>${fmt(r.perUser)}</td>
+        <td${cls}>${fmt(r.monthly)}${minNote}</td>
+        <td${cls}>${fmt(r.annual)}</td>
+        <td${cls}>${fmt(r.annual10)}</td>
+        <td${cls}>${fmt(r.biannual20)}<span class="per-year">${fmt(r.biannualPerYear)}/año</span></td>
+        <td${cls}>${fmt(r.triannual30)}<span class="per-year">${fmt(r.triannualPerYear)}/año</span></td>
+      </tr>`;
+    }
+
+    function rowToText(r) {
+      const minTag = r.hasMinimum ? ' (min. $200/mes)' : '';
+      return `${r.label}\n` +
+        `  USD/usuario:          ${fmt(r.perUser)}\n` +
+        `  USD/mes:              ${fmt(r.monthly)}${minTag}\n` +
+        `  Anual:                ${fmt(r.annual)}\n` +
+        `  Anual adelantado:     ${fmt(r.annual10)}\n` +
+        `  Bianual adelantado:   ${fmt(r.biannual20)} (${fmt(r.biannualPerYear)}/año)\n` +
+        `  Trianual adelantado:  ${fmt(r.triannual30)} (${fmt(r.triannualPerYear)}/año)`;
+    }
+
+    let lastData = null;
+
+    document.getElementById('users').addEventListener('input', calculate);
+
+    function calculate() {
+      const users = parseInt(document.getElementById('users').value);
+      const section1 = document.getElementById('section1');
+      const section2 = document.getElementById('section2');
+      const outOfRange = document.getElementById('outOfRange');
+
+      if (!users || isNaN(users) || users < 1) {
+        section1.classList.remove('visible');
+        section2.classList.remove('visible');
+        outOfRange.classList.remove('visible');
+        lastData = null;
+        return;
+      }
+
+      if (users > 9999) {
+        section1.classList.remove('visible');
+        section2.classList.remove('visible');
+        outOfRange.classList.add('visible');
+        lastData = null;
+        return;
+      }
+
+      outOfRange.classList.remove('visible');
+      const range = findRange(users);
+
+      // Minimum for discount table is $200. Ideal table minimum keeps the same ratio.
+      const idealMinMonthly = MIN_MONTHLY * (range.ideal / range.price);
+      const idealRow = buildRow(`${users.toLocaleString()} usuarios`, range.ideal, users, idealMinMonthly);
+      document.getElementById('tbody1').innerHTML = rowToHtml(idealRow, false);
+
+      const discountRow = buildRow(`${users.toLocaleString()} usuarios`, range.price, users, MIN_MONTHLY);
+      document.getElementById('tbody2').innerHTML = rowToHtml(discountRow, true);
+      document.getElementById('section2Title').textContent = `Precio con descuento (posible descuento: ${range.discount}%)`;
+
+      lastData = { users, range, idealRow, discountRow };
+
+      section1.classList.add('visible');
+      section2.classList.add('visible');
+    }
+
+    function copiar(type) {
+      if (!lastData) return;
+      const { users, range, idealRow, discountRow } = lastData;
+
+      let text = '';
+      if (type === 'ideal') {
+        text = `PRECIO IDEAL - ${users.toLocaleString()} usuarios\n`;
+        text += `━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n`;
+        text += rowToText(idealRow);
+      } else {
+        text = `PRECIO CON DESCUENTO (${range.discount}%) - ${users.toLocaleString()} usuarios\n`;
+        text += `━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n`;
+        text += rowToText(discountRow);
+      }
+
+      const btn = event.target;
+      navigator.clipboard.writeText(text).then(() => {
+        const original = btn.textContent;
+        btn.textContent = 'Copiado!';
+        btn.classList.add('copied');
+        setTimeout(() => {
+          btn.textContent = original;
+          btn.classList.remove('copied');
+        }, 2000);
+      });
+    }
+  </script>
+</body>
+</html>
